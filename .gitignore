@@ -1,0 +1,96 @@
+# ==========================================
+# Secrets, Credentials & Environment Files
+# ==========================================
+.env
+.env.*
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+credentials.json
+*secret*.json
+*secrets*.json
+*.local
+
+# ==========================================
+# Local Databases & Dumps (Protect Records)
+# ==========================================
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sql.gz
+*.dump
+*.bak
+
+# ==========================================
+# Audio Files & Local Voice Recordings
+# ==========================================
+*.webm
+*.wav
+*.mp3
+*.ogg
+*.m4a
+*.aac
+*.flac
+
+# ==========================================
+# ML Models & Local Caches
+# ==========================================
+backend/models/**/*.bin
+backend/models/**/*.onnx
+backend/models/**/*.pt
+backend/models/**/*.pth
+backend/models/**/*.safetensors
+backend/models/**/*.ckpt
+*.gguf
+.cache/
+huggingface/
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# ==========================================
+# Node / Vite Frontend
+# ==========================================
+node_modules/
+frontend/dist/
+frontend/node_modules/
+frontend/*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ==========================================
+# Logs, OS & Editor Files
+# ==========================================
+*.log
+logs/
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,101 @@
+{
+  "name": "GRIEVANCE360 AI — Admin Approval Forwarding & Acknowledgement",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "grievance360-routing-approved",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook: Routing Approved",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.body.grievance.citizen_email || ''}}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "if-citizen-email",
+      "name": "Has Citizen Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [500, 180]
+    },
+    {
+      "parameters": {
+        "fromEmail": "noreply@grievance360.local",
+        "toEmail": "={{$json.body.routing.department_contact_email}}",
+        "subject": "=[{{$json.body.grievance.priority_level}}] {{$json.body.grievance.tracking_id}} — {{$json.body.grievance.category}} ({{$json.body.grievance.locality}})",
+        "text": "=New admin-approved grievance forwarded from GRIEVANCE360 AI.\n\nTracking ID: {{$json.body.grievance.tracking_id}}\nDepartment: {{$json.body.routing.final_department_name}}\nPriority: {{$json.body.grievance.priority_level}} ({{$json.body.grievance.priority_score}}/100)\nLocality: {{$json.body.grievance.locality}} {{$json.body.grievance.ward || ''}}\nCitizen: {{$json.body.grievance.citizen_name}}\nSummary: {{$json.body.grievance.english_summary || $json.body.grievance.original_text}}\nReviewed By: {{$json.body.routing.reviewed_by}}",
+        "options": {}
+      },
+      "id": "email-department",
+      "name": "Email Department",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [500, 420]
+    },
+    {
+      "parameters": {
+        "fromEmail": "noreply@grievance360.local",
+        "toEmail": "={{$json.body.grievance.citizen_email}}",
+        "subject": "=[GRIEVANCE360] {{$json.body.grievance.tracking_id}} forwarded to {{$json.body.routing.final_department_name}}",
+        "text": "=Hello {{$json.body.grievance.citizen_name}},\n\nYour grievance {{$json.body.grievance.tracking_id}} has been approved by {{$json.body.routing.reviewed_by}} and forwarded to {{$json.body.routing.final_department_name}}.\n\nPriority: {{$json.body.grievance.priority_level}}\nSLA Due: {{$json.body.grievance.sla_due_at}}\nLocality: {{$json.body.grievance.locality}}\n\nTrack your complaint at: {{$json.body.callbacks.tracking_url}}",
+        "options": {}
+      },
+      "id": "email-citizen",
+      "name": "Email Citizen Notification",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [760, 140]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$json.body.callbacks.acknowledgement_url}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"tracking_id\": \"{{$json.body.grievance.tracking_id}}\",\n  \"status\": \"ACKNOWLEDGED\",\n  \"acknowledged_by\": \"n8n Department Automation\",\n  \"department_reference\": \"N8N-{{$json.body.grievance.tracking_id}}\",\n  \"note\": \"Forwarded to {{$json.body.routing.department_contact_email}} via n8n workflow.\",\n  \"email_sent\": {{$json.body.grievance.citizen_email ? true : false}},\n  \"email_recipient\": \"{{$json.body.grievance.citizen_email || ''}}\"\n}",
+        "options": {}
+      },
+      "id": "ack-callback",
+      "name": "POST Acknowledgement Callback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 420]
+    }
+  ],
+  "connections": {
+    "Webhook: Routing Approved": {
+      "main": [
+        [
+          { "node": "Has Citizen Email?", "type": "main", "index": 0 },
+          { "node": "Email Department", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Has Citizen Email?": {
+      "main": [
+        [{ "node": "Email Citizen Notification", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Email Department": {
+      "main": [
+        [{ "node": "POST Acknowledgement Callback", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

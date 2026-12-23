@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #f7f3e9;
+    color: #142b4a;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  *:focus-visible {
+    outline: 2px solid #3976b9;
+    outline-offset: 2px;
+  }
+}
+
+.civic-card {
+  background-color: #fffdf7;
+  border: 1px solid #d9d4c7;
+  border-radius: 0.75rem;
+}
+
+.civic-subtle-panel {
+  background-color: #eaf1f8;
+  border: 1px solid #cddceb;
+  border-radius: 0.625rem;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #f0ebe0;
+}
+::-webkit-scrollbar-thumb {
+  background: #b8c7d8;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8aa3be;
+}
